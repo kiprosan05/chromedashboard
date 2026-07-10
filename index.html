@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neon Cyber Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- VARIABLES OPERA GX THEME --- */
+        :root {
+            --bg-color: #0c0d12;
+            --card-bg: rgba(22, 25, 32, 0.7);
+            --text-main: #f5f6f8;
+            --text-muted: #848d9f;
+            --neon-blue: #ff1b40;   /* Remplacé par le rouge GX principal */
+            --neon-purple: #ff1b40; /* Harmonisé en rouge GX */
+            --neon-green: #d60027;  /* Rouge plus sombre pour les statuts */
+            --border-neon: rgba(255, 27, 64, 0.25);
+            
+            --font-tech: 'Orbitron', sans-serif;
+            --font-main: 'Rajdhani', sans-serif;
+            --transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background: linear-gradient(-45deg, #0c0d12, #161920, #0c0d12, #1c060a);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: var(--text-main);
+            font-family: var(--font-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        /* --- LAYOUT DU DASHBOARD --- */
+        .dashboard {
+            width: 100%;
+            max-width: 1100px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 25px;
+            position: relative;
+        }
+
+        /* --- CARTE CYBER --- */
+        .card {
+            background-color: var(--card-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 4px;
+            padding: 25px;
+            border: 1px solid var(--border-neon);
+            position: relative;
+            overflow: hidden;
+            transition: var(--transition);
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
+        }
+        
+        .card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 15px;
+            height: 15px;
+            background: var(--neon-blue);
+            clip-path: polygon(100% 0, 0 0, 100% 100%);
+            opacity: 0.8;
+        }
+
+        .card:hover {
+            transform: translateY(-5px) scale(1.02);
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 30px rgba(255, 27, 64, 0.25);
+        }
+
+        /* --- BLOC HORLOGE (2 colonnes) --- */
+        .clock-card {
+            grid-column: span 2;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: flex-start;
+            border-left: 3px solid var(--neon-blue);
+        }
+
+        #time {
+            font-family: var(--font-tech);
+            font-size: 4rem;
+            font-weight: 700;
+            color: var(--text-main);
+            text-shadow: 0 0 10px var(--neon-blue), 0 0 20px var(--neon-blue);
+            line-height: 1;
+            margin-bottom: 10px;
+            letter-spacing: -2px;
+        }
+
+        #date {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        /* --- BLOC SYSTEM STATUS (1 colonne) --- */
+        .status-card {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .status-title {
+            font-family: var(--font-tech);
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+        }
+
+        .status-circle {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 2px solid var(--neon-green);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 0 15px rgba(214, 0, 39, 0.4);
+            position: relative;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(214, 0, 39, 0.7); }
+            70% { box-shadow: 0 0 0 12px rgba(214, 0, 39, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(214, 0, 39, 0); }
+        }
+        
+        .status-circle::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        .status-icon {
+            font-size: 1.3rem;
+            color: var(--neon-green);
+            text-shadow: 0 0 5px var(--neon-green);
+        }
+
+        /* --- WEATHER / DATA (1 colonne) --- */
+        .data-card {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            border-right: 3px solid var(--neon-purple);
+        }
+        
+        .data-header {
+            font-family: var(--font-tech);
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+        
+        .data-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--text-main);
+            text-shadow: 0 0 10px var(--neon-purple);
+        }
+        
+        .data-sub {
+            color: var(--neon-purple);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+        }
+
+        /* --- BARRE DE RECHERCHE CYBER (4 colonnes) --- */
+        .search-card {
+            grid-column: span 4;
+            padding: 20px;
+            background: rgba(12, 13, 18, 0.8);
+        }
+
+        .search-form {
+            display: flex;
+            gap: 15px;
+        }
+
+        .search-input {
+            flex: 1;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 27, 64, 0.2);
+            padding: 15px 25px;
+            border-radius: 2px;
+            color: var(--text-main);
+            font-family: var(--font-main);
+            font-size: 1.1rem;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .search-input:focus {
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 15px rgba(255, 27, 64, 0.2) inset;
+        }
+
+        .search-btn {
+            background: transparent;
+            border: 1px solid var(--neon-blue);
+            color: var(--neon-blue);
+            font-family: var(--font-tech);
+            padding: 0 35px;
+            border-radius: 2px;
+            font-weight: 700;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: var(--transition);
+        }
+
+        .search-btn:hover {
+            background: var(--neon-blue);
+            color: #000;
+            box-shadow: 0 0 20px var(--neon-blue);
+        }
+
+        /* --- RACCOURCIS / GRID LINKS (3 colonnes) --- */
+        .links-card {
+            grid-column: span 3;
+        }
+
+        .links-card h3 {
+            font-family: var(--font-tech);
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+            color: var(--text-main);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border-bottom: 1px solid var(--border-neon);
+            padding-bottom: 10px;
+        }
+
+        .grid-links {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+
+        .shortcut-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 25px 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 4px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-family: var(--font-tech);
+            font-weight: 500;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: var(--transition);
+        }
+
+        .shortcut-btn:hover {
+            border-color: var(--neon-purple);
+            background-color: rgba(255, 27, 64, 0.1);
+            color: var(--text-main);
+            transform: scale(1.05);
+            box-shadow: 0 0 15px rgba(255, 27, 64, 0.3);
+        }
+
+        .shortcut-btn svg {
+            width: 32px;
+            height: 32px;
+            fill: var(--text-muted);
+            margin-bottom: 15px;
+            transition: var(--transition);
+        }
+        
+        .shortcut-btn:hover svg {
+            fill: var(--neon-purple);
+            filter: drop-shadow(0 0 5px var(--neon-purple));
+        }
+
+        /* --- WIDGET 1: PENSE-BÊTE CORRIGÉ (1 colonne) --- */
+        .notes-card {
+            grid-column: span 1;
+            display: flex;
+            flex-direction: column;
+            border-left: 3px solid var(--neon-green);
+        }
+        
+        .notes-card::after {
+            background: var(--neon-green);
+        }
+
+        .notes-title {
+            font-family: var(--font-tech);
+            font-size: 0.8rem;
+            color: var(--neon-green);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .notes-textarea {
+            width: 100%;
+            flex: 1;
+            min-height: 120px;
+            background: rgba(0, 0, 0, 0.5) !important;
+            border: 1px solid rgba(214, 0, 39, 0.3);
+            color: #ffffff !important;
+            font-family: monospace;
+            font-size: 0.9rem;
+            padding: 12px;
+            resize: none;
+            outline: none;
+            border-radius: 2px;
+        }
+
+        .notes-textarea:focus {
+            border-color: var(--neon-green);
+            box-shadow: 0 0 15px rgba(214, 0, 39, 0.3) inset;
+        }
+
+        /* --- RESPONSIVE --- */
+        @media (max-width: 900px) {
+            .dashboard { grid-template-columns: repeat(2, 1fr); }
+            .clock-card, .search-card, .links-card, .status-card, .data-card, .notes-card {
+                grid-column: span 2;
+            }
+        }
+        
+        @media (max-width: 600px) {
+            .dashboard { grid-template-columns: 1fr; }
+            .clock-card, .search-card, .links-card, .status-card, .data-card, .notes-card {
+                grid-column: span 1;
+            }
+            .grid-links { grid-template-columns: repeat(2, 1fr); }
+            #time { font-size: 3rem; }
+        }
+    </style>
+</head>
+<body style="zoom: 110%;">
+
+    <div class="dashboard">
+        
+        <a href="https://time.is/fr/Paris" target="_blank" style="text-decoration: none; color: inherit; grid-column: span 2;">
+            <div class="card clock-card" style="width: 100%;">
+                <div id="time">00:00</div>
+                <div id="date">Initializing...</div>
+            </div>
+        </a>
+
+        <a href="https://www.speedtest.net/fr" target="_blank" style="text-decoration: none; color: inherit;">
+            <div class="card status-card">
+                <div class="status-title">Etat de la connexion</div>
+                <div class="status-circle">
+                    <span class="status-icon">✓</span>
+                </div>
+                <div class="status-value" style="color: var(--neon-green); margin-top: 10px; font-weight: bold; font-size: 1.1rem;">ACTIVE</div>
+            </div>
+        </a>
+        
+        <a href="https://meteofrance.com/previsions-meteo-france/gap/05000" target="_blank" style="text-decoration: none; color: inherit;">
+            <div class="card data-card">
+                <div class="data-header">Local Temp</div>
+                <div class="data-value" id="weather-temp">--°C</div>
+                <div class="data-sub" id="weather-status">// Ville de GAP</div>
+            </div>
+        </a>
+
+        <div class="card search-card">
+            <form id="search-form" class="search-form" action="https://www.google.com/search" method="get" target="_self">
+                <input type="text" name="q" class="search-input" placeholder="🔍 Recherche Google ou URL..." autofocus autocomplete="off">
+                <button type="submit" class="search-btn">Execute</button>
+            </form>
+        </div>
+
+        <div class="card links-card">
+            <h3>Accès Directs</h3>
+            <div class="grid-links">
+                <a href="https://www.canva.com/" target="_self" class="shortcut-btn">
+                    <svg xmlns="http://www.w3.org/2000/svg" x="0px" y="0px" width="100" height="100" viewBox="0 0 50 50">
+<path d="M 25 2 C 12.318 2 2 12.317 2 25 C 2 37.683 12.318 48 25 48 C 37.682 48 48 37.683 48 25 C 48 12.317 37.682 2 25 2 z M 15.117188 17.082031 C 16.591187 17.082031 17.691703 18.136484 17.845703 19.396484 C 17.984703 20.531484 17.530484 21.513438 16.271484 22.148438 C 15.629484 22.474438 15.310937 22.457734 15.210938 22.302734 C 15.143937 22.198734 15.181547 22.024969 15.310547 21.917969 C 16.494547 20.928969 16.515953 20.116656 16.376953 18.972656 C 16.286953 18.236656 15.802766 17.765625 15.259766 17.765625 C 12.932766 17.765625 9.5945937 22.98425 10.058594 26.78125 C 10.239594 28.26125 11.148766 29.974609 13.009766 29.974609 C 13.629766 29.974609 14.286094 29.799813 14.871094 29.507812 C 15.892094 28.985813 16.470781 28.573437 17.050781 27.898438 C 16.907781 26.142437 18.41425 23.9375 20.65625 23.9375 C 21.62625 23.9375 22.428438 24.327422 22.523438 25.107422 C 22.642437 26.080422 21.814906 26.275391 21.503906 26.275391 C 21.231906 26.275391 20.795625 26.198312 20.765625 25.945312 C 20.732625 25.672313 21.352391 25.828078 21.275391 25.205078 C 21.227391 24.816078 20.823547 24.679687 20.435547 24.679688 C 19.039547 24.679688 18.268016 26.626938 18.416016 27.835938 C 18.483016 28.381937 18.763578 28.925781 19.267578 28.925781 C 19.674578 28.925781 20.260328 28.341375 20.486328 27.484375 C 20.629328 26.900375 21.182797 26.511719 21.591797 26.511719 C 21.804797 26.511719 21.952516 26.609219 21.978516 26.824219 C 21.987516 26.902219 21.980078 26.999234 21.955078 27.115234 C 21.908078 27.368234 21.714609 28.212719 21.724609 28.386719 C 21.731609 28.538719 21.818031 28.746094 22.082031 28.746094 C 22.291031 28.746094 23.061438 28.332359 23.773438 27.693359 C 23.997438 26.537359 24.272922 25.107141 24.294922 24.994141 C 24.381922 24.525141 24.550953 24.042969 25.501953 24.042969 C 25.696953 24.042969 25.843094 24.139047 25.871094 24.373047 C 25.880094 24.450047 25.872656 24.550016 25.847656 24.666016 L 25.582031 25.867188 C 26.415031 24.756187 27.712281 23.941406 28.488281 23.941406 C 28.818281 23.941406 29.072234 24.115797 29.115234 24.466797 C 29.139234 24.661797 29.082125 24.991328 28.953125 25.361328 C 28.677125 26.120328 28.366156 27.262141 28.160156 28.244141 C 28.116156 28.453141 28.189313 28.767578 28.570312 28.767578 C 28.875312 28.767578 29.854531 28.395562 30.644531 27.351562 C 30.639531 27.203563 30.636719 27.054344 30.636719 26.902344 C 30.636719 26.084344 30.694609 25.421547 30.849609 24.935547 C 31.004609 24.428547 31.645312 23.943359 32.070312 23.943359 C 32.284312 23.943359 32.439453 24.059969 32.439453 24.292969 C 32.439453 24.370969 32.419859 24.469406 32.380859 24.566406 C 32.090859 25.423406 31.935547 26.221531 31.935547 27.019531 C 31.935547 27.467531 32.032859 28.189594 32.130859 28.558594 C 32.149859 28.636594 32.169094 28.714844 32.246094 28.714844 C 32.382094 28.714844 33.292172 27.817563 33.951172 26.726562 C 33.368172 26.356562 33.039062 25.674891 33.039062 24.837891 C 33.039062 23.435891 33.8735 22.714844 34.6875 22.714844 C 35.3275 22.714844 35.908203 23.182187 35.908203 24.117188 C 35.908203 24.702188 35.675656 25.363859 35.347656 26.005859 C 35.347656 26.005859 35.483969 26.025391 35.542969 26.025391 C 36.046969 26.025391 36.434438 25.791109 36.648438 25.537109 C 36.745438 25.427109 36.835875 25.341016 36.921875 25.291016 C 37.570875 24.507016 38.522672 23.939453 39.638672 23.939453 C 40.588672 23.939453 41.408906 24.310844 41.503906 25.089844 C 41.624906 26.082844 40.777328 26.277344 40.486328 26.277344 C 40.196328 26.277344 39.759516 26.198312 39.728516 25.945312 C 39.697516 25.692312 40.333766 25.829562 40.259766 25.226562 C 40.211766 24.836562 39.805969 24.679688 39.417969 24.679688 C 38.117969 24.679688 37.224484 26.413453 37.396484 27.814453 C 37.465484 28.379453 37.726469 28.925781 38.230469 28.925781 C 38.637469 28.925781 39.246703 28.340375 39.470703 27.484375 C 39.614703 26.919375 40.164266 26.511719 40.572266 26.511719 C 40.766266 26.511719 40.934891 26.60975 40.962891 26.84375 C 40.976891 26.96075 40.929891 27.213906 40.712891 28.128906 C 40.623891 28.517906 40.605672 28.848094 40.638672 29.121094 C 40.708672 29.686094 40.967031 30.057484 41.207031 30.271484 C 41.294031 30.348484 41.344562 30.445859 41.351562 30.505859 C 41.371562 30.658859 41.254547 30.794922 41.060547 30.794922 C 41.002547 30.794922 40.925328 30.794859 40.861328 30.755859 C 39.862328 30.346859 39.447078 29.665484 39.330078 29.021484 C 38.945078 29.508484 38.435109 29.779297 37.912109 29.779297 C 37.020109 29.779297 36.149391 29.000281 36.025391 27.988281 C 35.974391 27.572281 36.024156 27.124547 36.160156 26.685547 C 35.798156 26.909547 35.407594 27.033203 35.058594 27.033203 C 34.941594 27.033203 34.846469 27.034625 34.730469 27.015625 C 33.858469 28.280625 32.946047 29.156875 32.248047 29.546875 C 31.958047 29.702875 31.687188 29.78125 31.492188 29.78125 C 31.336188 29.78125 31.162937 29.741469 31.085938 29.605469 C 30.904937 29.301469 30.783844 28.822766 30.714844 28.259766 C 29.795844 29.266766 28.506344 29.775391 27.902344 29.775391 C 27.203344 29.775391 26.822141 29.346125 26.744141 28.703125 C 26.718141 28.457125 26.725531 28.209844 26.769531 27.964844 C 27.000531 26.523844 27.531047 25.628469 27.498047 25.355469 C 27.488047 25.277469 27.443719 25.238281 27.386719 25.238281 C 26.940719 25.238281 25.374719 26.854781 25.136719 27.925781 L 24.951172 28.783203 C 24.830172 29.387203 24.237078 29.775391 23.830078 29.775391 C 23.636078 29.775391 23.488891 29.679844 23.462891 29.464844 C 23.454891 29.366844 23.463328 29.267875 23.486328 29.171875 L 23.572266 28.720703 C 22.727266 29.352703 21.816625 29.779297 21.390625 29.779297 C 20.807625 29.779297 20.481234 29.466047 20.365234 28.998047 C 19.980234 29.505047 19.470734 29.779297 18.927734 29.779297 C 18.234734 29.779297 17.567094 29.321578 17.246094 28.642578 C 16.789094 29.155578 16.249562 29.656312 15.601562 30.070312 C 14.645563 30.675313 13.580312 31.162109 12.320312 31.162109 C 11.157312 31.162109 10.169047 30.539203 9.6230469 30.033203 C 8.8130469 29.274203 8.3838125 28.144328 8.2578125 27.111328 C 7.8598125 23.859328 9.8402031 19.593609 12.908203 17.724609 C 13.612203 17.295609 14.400188 17.082031 15.117188 17.082031 z M 34.222656 23.466797 C 33.969656 23.466797 33.873047 23.817375 33.873047 24.109375 C 33.873047 24.655375 34.145141 25.220844 34.494141 25.589844 C 34.630141 25.219844 34.707031 24.849516 34.707031 24.478516 C 34.707031 23.778516 34.435656 23.466797 34.222656 23.466797 z"></path>
+</svg>
+                    CANVA
+                </a>
+                <a href="https://youtube.com" target="_self" class="shortcut-btn">
+                    <svg viewBox="0 0 24 24"><path d="M19.615 3.184c-3.604-.242-11.625-.242-15.23 0-3.897.266-4.385 2.303-4.385 8.816 0 6.513.488 8.55 4.385 8.816 3.604.242 11.625.242 15.23 0 3.897-.266 4.385-2.303 4.385-8.816 0-6.513-.488-8.55-4.385-8.816zm-10.615 12.816v-8l8 4-8 4z"/></svg>
+                    YouTube
+                </a>
+               <a href="https://www.facebook.com/?locale=fr_FR" target="_self" class="shortcut-btn">
+                    <svg xmlns="http://www.w3.org/2000/svg" x="0px" y="0px" width="100" height="100" viewBox="0 0 50 50">
+    <path d="M41,4H9C6.24,4,4,6.24,4,9v32c0,2.76,2.24,5,5,5h32c2.76,0,5-2.24,5-5V9C46,6.24,43.76,4,41,4z M37,19h-2c-2.14,0-3,0.5-3,2 v3h5l-1,5h-4v15h-5V29h-4v-5h4v-3c0-4,2-7,6-7c2.9,0,4,1,4,1V19z"></path>
+</svg> FACEBOOK
+                </a>
+                <a href="http://hotmail.fr" target="_self" class="shortcut-btn">
+                    <svg xmlns="http://www.w3.org/2000/svg" x="0px" y="0px" width="100" height="100" viewBox="0 0 50 50">
+<path d="M 25.505859 4.0253906 C 24.180859 4.0266406 22.854219 4.4051563 21.699219 5.1601562 L 6.5 15.019531 C 5.57 15.619531 5 16.659531 5 17.769531 L 5 18.810547 C 5 18.870547 4.9997656 18.94 5.0097656 19 L 13.849609 19 L 29.230469 9.2304688 C 29.920469 8.7904688 30.329141 8.0697656 30.369141 7.2597656 C 30.399141 6.4597656 30.059687 5.7204688 29.429688 5.2304688 L 29.410156 5.2109375 L 29.310547 5.1503906 C 28.155547 4.4003906 26.830859 4.0241406 25.505859 4.0253906 z M 32.359375 7.1308594 L 32.359375 7.3496094 C 32.299375 8.8196094 31.550781 10.120156 30.300781 10.910156 L 17.160156 19.259766 C 19.360156 19.949766 20.98 22.019219 21 24.449219 L 37.140625 14.220703 C 37.850625 13.770703 38.25 13.039219 38.25 12.199219 C 38.25 11.499219 37.959219 10.869687 37.449219 10.429688 L 32.359375 7.1308594 z M 40.25 12.25 C 40.23 13.74 39.480938 15.110156 38.210938 15.910156 L 21 26.820312 L 21 30.210938 L 24.669922 32.519531 L 44.880859 19.839844 C 45.580859 19.399844 46 18.650078 46 17.830078 L 46 17.769531 C 46 16.649531 45.44 15.609766 44.5 15.009766 L 40.25 12.25 z M 4.5 21 C 2.567 21 1 22.567 1 24.5 L 1 35.5 C 1 37.433 2.567 39 4.5 39 L 15.5 39 C 17.433 39 19 37.433 19 35.5 L 19 24.5 C 19 22.567 17.433 21 15.5 21 L 4.5 21 z M 46 21.5 C 45.98 21.51 45.969219 21.519297 45.949219 21.529297 L 26.550781 33.710938 L 30.980469 36.5 C 32.640469 37.55 33.630859 39.350547 33.630859 41.310547 C 33.630859 42.720547 33.119531 44.01 32.269531 45 L 40 45 C 43.31 45 46 42.31 46 39 L 46 21.5 z M 10.115234 24.798828 C 11.561234 24.798828 12.738484 25.270937 13.646484 26.210938 C 14.558484 27.151937 15.013672 28.390687 15.013672 29.929688 C 15.013672 31.510687 14.542656 32.785906 13.597656 33.753906 C 12.657656 34.717906 11.443078 35.199219 9.9550781 35.199219 C 8.5040781 35.199219 7.3128125 34.732875 6.3828125 33.796875 C 5.4518125 32.860875 4.9863281 31.638813 4.9863281 30.132812 C 4.9863281 28.541813 5.4592969 27.255437 6.4042969 26.273438 C 7.3492969 25.290437 8.5852344 24.798828 10.115234 24.798828 z M 10.052734 26.779297 C 9.2477344 26.779297 8.600375 27.075922 8.109375 27.669922 C 7.618375 28.258922 7.3710937 29.040672 7.3710938 30.013672 C 7.3710937 31.000672 7.618375 31.782422 8.109375 32.357422 C 8.600375 32.928422 9.2290937 33.214844 9.9960938 33.214844 C 10.787094 33.214844 11.42425 32.934906 11.90625 32.378906 C 12.38825 31.821906 12.628906 31.048641 12.628906 30.056641 C 12.628906 29.022641 12.395734 28.218578 11.927734 27.642578 C 11.459734 27.067578 10.834734 26.779297 10.052734 26.779297 z M 21 32.570312 L 21 35.5 C 21 38.53 18.53 41 15.5 41 L 5.3808594 41 C 6.2408594 43.34 8.4891406 45 11.119141 45 L 27.949219 45 C 28.919219 45 29.800937 44.62 30.460938 44 C 31.180938 43.33 31.630859 42.370547 31.630859 41.310547 C 31.630859 40.040547 30.990156 38.869453 29.910156 38.189453 L 24.669922 34.890625 L 22.140625 33.289062 L 21 32.570312 z"></path>
+</svg>HOTMAIL
+                </a>
+            </div>
+        </div>
+
+        <div class="card notes-card">
+            <span class="notes-title">Bloc-notes</span>
+            <textarea id="cyber-notes" class="notes-textarea" placeholder="Tape tes notes ici..."></textarea>
+        </div>
+
+    </div>
+
+    <script>
+        function updateClock() {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            document.getElementById('time').textContent = `${hours}:${minutes}`;
+            
+            const options = { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' };
+            let dateStr = now.toLocaleDateString('fr-FR', options);
+            dateStr = dateStr.replace(',', '').toUpperCase();
+            document.getElementById('date').textContent = `> ${dateStr}`;
+        }
+        updateClock();
+        setInterval(updateClock, 10000);
+    </script>
+    
+    <script>
+        async function getGapWeather() {
+            const lat = 44.5588;
+            const lon = 6.0792;
+            const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&timezone=Europe/Paris`;
+            try {
+                const response = await fetch(url);
+                const data = await response.json();
+                const temperature = Math.round(data.current.temperature_2m);
+                document.getElementById('weather-temp').innerText = `${temperature}°C`;
+            } catch (error) {
+                document.getElementById('weather-temp').innerText = "ERR";
+            }
+        }
+        getGapWeather();
+        setInterval(getGapWeather, 15 * 60 * 1000);
+    </script>
+
+    <script>
+        // GESTION DU PENSE-BÊTE
+        const notesArea = document.getElementById('cyber-notes');
+        if (localStorage.getItem('cyberDashboardNotes')) {
+            notesArea.value = localStorage.getItem('cyberDashboardNotes');
+        }
+        notesArea.addEventListener('input', () => {
+            localStorage.setItem('cyberDashboardNotes', notesArea.value);
+        });
+
+        // FORCE-FOCUS
+        function forceDashboardFocus() {
+            const searchInput = document.querySelector('.search-input');
+            if (!searchInput) return;
+            searchInput.focus();
+        }
+        window.addEventListener('load', forceDashboardFocus);
+    </script>
+
+    <script>
+        document.getElementById('search-form').addEventListener('submit', function(e) {
+            const input = document.querySelector('.search-input').value.trim();
+            
+            // Regex pour vérifier s'il s'agit d'un domaine ou d'une URL (ex: google.com, http://..., localhost:8080)
+            const urlPattern = /^(https?:\/\/)?([\da-z\.-]+)\.([a-z\.]{2,6})([\/\w \.-]*)*\/?($|:|\?)/i;
+            const localhostPattern = /^localhost(:\d+)?/i;
+
+            if (urlPattern.test(input) || localhostPattern.test(input)) {
+                // On stoppe l'envoi vers Google
+                e.preventDefault(); 
+                
+                // On s'assure que ça commence par http:// ou https:// pour pas que le navigateur croit que c'est un dossier local
+                let targetUrl = input;
+                if (!/^https?:\/\//i.test(input)) {
+                    targetUrl = 'https://' + input;
+                }
+                
+                // Ouvre l'adresse dans un nouvel onglet
+                window.open(targetUrl, '_blank');
+            }
+            // Si c'est pas une URL, on laisse faire, le formulaire s'envoie normalement sur Google
+        });
+    </script>
+</body>
+</html>
